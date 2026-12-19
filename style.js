@@ -1,30 +1,36 @@
-(() => {
-      const slides = document.getElementById("slides");
-      const items = slides.querySelectorAll(".slide");
-      const previous = document.getElementById("previous");
-      const next = document.getElementById("next");
-      let current = 0;
-      let timer;
+document.addEventListener("DOMContentLoaded", () => {
+  const toggle = document.querySelector(".menu-toggle");
+  const nav = document.querySelector(".main-nav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "×" : "☰";
+    });
+  }
+  const year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
 
-      function showSlide(index) {
-        current = (index + items.length) % items.length;
-        slides.style.transform = `translateX(-${current * 100}%)`;
-      }
-      function restartTimer() {
-        clearInterval(timer);
-        timer = setInterval(() => showSlide(current + 1), 5000);
-      }
-
-      previous.addEventListener("click", () => {
-        showSlide(current - 1);
-        restartTimer();
+  const search = document.getElementById("productSearch");
+  const sort = document.getElementById("productSort");
+  const grid = document.getElementById("productGrid");
+  if (grid) {
+    const cards = [...grid.querySelectorAll(".product-card")];
+    const apply = () => {
+      const term = (search?.value || "").toLowerCase().trim();
+      cards.forEach(card => {
+        card.hidden = !card.textContent.toLowerCase().includes(term);
       });
-      next.addEventListener("click", () => {
-        showSlide(current + 1);
-        restartTimer();
-      });
-
-      document.getElementById("year").textContent = new Date().getFullYear();
-      showSlide(0);
-      restartTimer();
-    })();
+      if (sort) {
+        const visible = cards.filter(card => !card.hidden);
+        visible.sort((a,b) => {
+          if (sort.value === "name") return a.dataset.name.localeCompare(b.dataset.name);
+          return 0;
+        });
+        visible.forEach(card => grid.appendChild(card));
+      }
+    };
+    search?.addEventListener("input", apply);
+    sort?.addEventListener("change", apply);
+  }
+});
